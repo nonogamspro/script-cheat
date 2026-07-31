@@ -1,0 +1,617 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+
+local player = Players.LocalPlayer
+local flying = false
+local flySpeed = 50
+local isInvisible = false
+local isMinimized = false
+
+local espMode = "OFF"
+local hitboxOn = false
+local godModeOn = false
+local noclipOn = false
+local infJumpOn = false
+local speedHackOn = false
+
+-- ==========================================
+-- 1. CRÉATION DE L'INTERFACE UTILISATEUR (UI)
+-- ==========================================
+local ScreenGui = Instance.new("ScreenGui")
+local IntroLabel = Instance.new("TextLabel")
+
+-- Fenêtre principale
+local Frame = Instance.new("Frame")
+local FrameCorner = Instance.new("UICorner")
+local FrameStroke = Instance.new("UIStroke")
+
+-- Zone défilante et colonnes
+local ScrollFrame = Instance.new("ScrollingFrame")
+local ScrollLayout = Instance.new("UIListLayout")
+local UIPadding = Instance.new("UIPadding")
+
+local LeftCol = Instance.new("Frame")
+local LeftLayout = Instance.new("UIListLayout")
+local RightCol = Instance.new("Frame")
+local RightLayout = Instance.new("UIListLayout")
+
+-- Barre de titre
+local TitleBar = Instance.new("Frame") 
+local TitleText = Instance.new("TextLabel")
+local MinimizeButton = Instance.new("TextButton")
+local CloseButton = Instance.new("TextButton")
+
+-- Fenêtre Adonis
+local AdonisFrame = Instance.new("Frame")
+local AdonisCorner = Instance.new("UICorner")
+local AdonisStroke = Instance.new("UIStroke")
+local AdonisTitleBar = Instance.new("Frame")
+local AdonisTitleText = Instance.new("TextLabel")
+local AdonisCloseBtn = Instance.new("TextButton")
+local AdonisInput = Instance.new("TextBox")
+local AdonisExecBtn = Instance.new("TextButton")
+local AdonisScroll = Instance.new("ScrollingFrame")
+local AdonisListLayout = Instance.new("UIListLayout")
+
+ScreenGui.Name = "XenoMiniUI"
+ScreenGui.ResetOnSpawn = false
+local success = pcall(function() ScreenGui.Parent = game:GetService("CoreGui") end)
+if not success then ScreenGui.Parent = player:WaitForChild("PlayerGui") end
+
+-- Intro
+IntroLabel.Parent = ScreenGui
+IntroLabel.Size = UDim2.new(1, 0, 1, 0)
+IntroLabel.BackgroundTransparency = 1
+IntroLabel.Font = Enum.Font.GothamBlack
+IntroLabel.Text = "Made by 100vies"
+IntroLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+IntroLabel.TextSize = 35
+IntroLabel.TextTransparency = 1
+IntroLabel.TextStrokeTransparency = 1
+IntroLabel.ZIndex = 10
+
+local function applyCorner(element)
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 18)
+    corner.Parent = element
+end
+
+-- ==========================================
+-- 2. FENÊTRE PRINCIPALE & COLONNES
+-- ==========================================
+Frame.Parent = ScreenGui
+Frame.BackgroundColor3 = Color3.fromRGB(100, 40, 140)
+Frame.BorderSizePixel = 0
+Frame.Position = UDim2.new(1, -480, 0, 40) -- Position ajustée pour la nouvelle largeur
+Frame.Size = UDim2.new(0, 460, 0, 450) -- FENÊTRE PLUS LARGE
+Frame.Active = true
+Frame.Visible = false
+Frame.ClipsDescendants = true 
+applyCorner(Frame)
+
+FrameStroke.Parent = Frame
+FrameStroke.Color = Color3.fromRGB(200, 150, 255)
+FrameStroke.Thickness = 2
+FrameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+TitleBar.Parent = Frame
+TitleBar.BackgroundTransparency = 1
+TitleBar.Size = UDim2.new(1, 0, 0, 25)
+TitleBar.ZIndex = 2
+
+TitleText.Parent = TitleBar
+TitleText.BackgroundTransparency = 1
+TitleText.Size = UDim2.new(1, -55, 1, 0)
+TitleText.Position = UDim2.new(0, 10, 0, 0)
+TitleText.Font = Enum.Font.GothamBlack
+TitleText.Text = "100viesTools"
+TitleText.TextColor3 = Color3.fromRGB(200, 150, 255)
+TitleText.TextSize = 14
+TitleText.TextXAlignment = Enum.TextXAlignment.Left
+
+MinimizeButton.Parent = TitleBar
+MinimizeButton.BackgroundTransparency = 1
+MinimizeButton.Size = UDim2.new(0, 25, 0, 25)
+MinimizeButton.Position = UDim2.new(1, -50, 0, 0)
+MinimizeButton.Font = Enum.Font.GothamBold
+MinimizeButton.Text = "-"
+MinimizeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinimizeButton.TextSize = 20
+
+CloseButton.Parent = TitleBar
+CloseButton.BackgroundTransparency = 1
+CloseButton.Size = UDim2.new(0, 25, 0, 25)
+CloseButton.Position = UDim2.new(1, -25, 0, 0)
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.Text = "/"
+CloseButton.TextColor3 = Color3.fromRGB(255, 100, 100)
+CloseButton.TextSize = 16
+
+-- Zone de Scroll Principal (Organisée horizontalement pour accueillir les colonnes)
+ScrollFrame.Parent = Frame
+ScrollFrame.Position = UDim2.new(0, 0, 0, 25)
+ScrollFrame.Size = UDim2.new(1, 0, 1, -25)
+ScrollFrame.BackgroundTransparency = 1
+ScrollFrame.BorderSizePixel = 0
+ScrollFrame.ScrollBarThickness = 0 -- Caché car on ne devrait plus en avoir besoin
+ScrollFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+
+ScrollLayout.Parent = ScrollFrame
+ScrollLayout.FillDirection = Enum.FillDirection.Horizontal
+ScrollLayout.SortOrder = Enum.SortOrder.LayoutOrder
+ScrollLayout.Padding = UDim.new(0, 10)
+
+UIPadding.Parent = ScrollFrame
+UIPadding.PaddingTop = UDim.new(0, 5)
+UIPadding.PaddingBottom = UDim.new(0, 5)
+UIPadding.PaddingLeft = UDim.new(0, 10)
+UIPadding.PaddingRight = UDim.new(0, 10)
+
+-- Colonne de Gauche
+LeftCol.Parent = ScrollFrame
+LeftCol.BackgroundTransparency = 1
+LeftCol.Size = UDim2.new(0.5, -5, 0, 0)
+LeftCol.AutomaticSize = Enum.AutomaticSize.Y
+LeftCol.LayoutOrder = 1
+LeftLayout.Parent = LeftCol
+LeftLayout.SortOrder = Enum.SortOrder.LayoutOrder
+LeftLayout.Padding = UDim.new(0, 5)
+
+-- Colonne de Droite
+RightCol.Parent = ScrollFrame
+RightCol.BackgroundTransparency = 1
+RightCol.Size = UDim2.new(0.5, -5, 0, 0)
+RightCol.AutomaticSize = Enum.AutomaticSize.Y
+RightCol.LayoutOrder = 2
+RightLayout.Parent = RightCol
+RightLayout.SortOrder = Enum.SortOrder.LayoutOrder
+RightLayout.Padding = UDim.new(0, 5)
+
+-- ==========================================
+-- 3. BOUTONS DU MENU (RÉPARTIS DANS LES COLONNES)
+-- ==========================================
+local buttonColor = Color3.fromRGB(70, 25, 100)
+local subButtonColor = Color3.fromRGB(90, 30, 120)
+
+local function createButton(parent, name, text, color, layoutOrder)
+    local btn = Instance.new("TextButton")
+    btn.Name = name
+    btn.Parent = parent
+    btn.LayoutOrder = layoutOrder
+    btn.BackgroundColor3 = buttonColor
+    btn.BorderSizePixel = 0
+    btn.Size = UDim2.new(1, 0, 0, 38)
+    btn.Font = Enum.Font.GothamBold
+    btn.Text = text
+    btn.TextColor3 = color
+    btn.TextSize = 14
+    applyCorner(btn)
+    return btn
+end
+
+-- ================== COLONNE GAUCHE (Joueur & Visuel) ==================
+local FlyButton = createButton(LeftCol, "FlyButton", "FLY: OFF", Color3.fromRGB(255, 150, 150), 1)
+
+local SpeedInput = Instance.new("TextBox")
+SpeedInput.Parent = LeftCol
+SpeedInput.LayoutOrder = 2
+SpeedInput.BackgroundColor3 = Color3.fromRGB(50, 15, 75)
+SpeedInput.BorderSizePixel = 0
+SpeedInput.Size = UDim2.new(1, 0, 0, 38)
+SpeedInput.Font = Enum.Font.Gotham
+SpeedInput.Text = tostring(flySpeed) 
+SpeedInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+SpeedInput.TextSize = 16
+applyCorner(SpeedInput)
+
+local NoclipButton = createButton(LeftCol, "NoclipButton", "NOCLIP: OFF", Color3.fromRGB(255, 150, 150), 3)
+local InfJumpButton = createButton(LeftCol, "InfJumpButton", "INF JUMP: OFF", Color3.fromRGB(255, 150, 150), 4)
+local SpeedHackButton = createButton(LeftCol, "SpeedHackButton", "SPEED HACK: OFF", Color3.fromRGB(255, 150, 150), 5)
+local GodModeButton = createButton(LeftCol, "GodModeButton", "GOD MODE: OFF", Color3.fromRGB(255, 150, 150), 6)
+local InviButton = createButton(LeftCol, "InviButton", "INVIS: OFF", Color3.fromRGB(255, 150, 150), 7)
+local HitboxButton = createButton(LeftCol, "HitboxButton", "HITBOX EXPAND: OFF", Color3.fromRGB(255, 150, 150), 8)
+
+-- ESP (Gauche)
+local EspButton = createButton(LeftCol, "EspButton", "ESP ▼", Color3.fromRGB(255, 200, 255), 9)
+local EspContainer = Instance.new("Frame", LeftCol); EspContainer.LayoutOrder = 10; EspContainer.BackgroundTransparency = 1; EspContainer.Size = UDim2.new(1, 0, 0, 0); EspContainer.Visible = false; EspContainer.ClipsDescendants = true
+local EspListLayout = Instance.new("UIListLayout", EspContainer); EspListLayout.SortOrder = Enum.SortOrder.LayoutOrder; EspListLayout.Padding = UDim.new(0, 5)
+
+local function createSubButton(parent, name, text, layoutOrder)
+    local btn = Instance.new("TextButton")
+    btn.Name = name; btn.Parent = parent; btn.LayoutOrder = layoutOrder; btn.BackgroundColor3 = subButtonColor; btn.BorderSizePixel = 0
+    btn.Size = UDim2.new(1, 0, 0, 38); btn.Font = Enum.Font.Gotham; btn.Text = text; btn.TextColor3 = Color3.fromRGB(255, 255, 255); btn.TextSize = 14
+    applyCorner(btn); return btn
+end
+
+local BtnEspPseudo = createSubButton(EspContainer, "BtnEspPseudo", "ESP Pseudo", 1)
+local BtnEspBox = createSubButton(EspContainer, "BtnEspBox", "ESP Box", 2)
+local BtnEspBoth = createSubButton(EspContainer, "BtnEspBoth", "Les Deux", 3)
+
+-- Skybox (Gauche)
+local SkyButton = createButton(LeftCol, "SkyButton", "SKY ▼", Color3.fromRGB(200, 255, 255), 11)
+local SkyContainer = Instance.new("Frame", LeftCol); SkyContainer.LayoutOrder = 12; SkyContainer.BackgroundTransparency = 1; SkyContainer.Size = UDim2.new(1, 0, 0, 0); SkyContainer.Visible = false; SkyContainer.ClipsDescendants = true
+local SkyListLayout = Instance.new("UIListLayout", SkyContainer); SkyListLayout.SortOrder = Enum.SortOrder.LayoutOrder; SkyListLayout.Padding = UDim.new(0, 5)
+
+local BtnSkyDefault = createSubButton(SkyContainer, "BtnSkyDefault", "Default", 1)
+local BtnSkyGalaxy = createSubButton(SkyContainer, "BtnSkyGalaxy", "Galaxy", 2)
+local BtnSkySunset = createSubButton(SkyContainer, "BtnSkySunset", "Sunset", 3)
+local BtnSkyNight = createSubButton(SkyContainer, "BtnSkyNight", "Night", 4)
+local BtnSkyBlood = createSubButton(SkyContainer, "BtnSkyBlood", "Blood Red", 5)
+
+
+-- ================== COLONNE DROITE (Outils, TP & Scripts) ==================
+local TargetInput = Instance.new("TextBox")
+TargetInput.Parent = RightCol
+TargetInput.LayoutOrder = 1
+TargetInput.BackgroundColor3 = Color3.fromRGB(50, 15, 75)
+TargetInput.BorderSizePixel = 0
+TargetInput.Size = UDim2.new(1, 0, 0, 38)
+TargetInput.Font = Enum.Font.Gotham
+TargetInput.PlaceholderText = "Pseudo du Joueur"
+TargetInput.Text = "" 
+TargetInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+TargetInput.TextSize = 14
+applyCorner(TargetInput)
+
+local TpToButton = createButton(RightCol, "TpToButton", "TP TO PLAYER", Color3.fromRGB(255, 200, 100), 2)
+local TpAllButton = createButton(RightCol, "TpAllButton", "TP ALL TO ME", Color3.fromRGB(255, 100, 100), 3)
+
+local BtoolsButton = createButton(RightCol, "BtoolsButton", "GET BTOOLS", Color3.fromRGB(150, 200, 255), 4)
+local GiveAllButton = createButton(RightCol, "GiveAllButton", "GIVE ALL TOOLS", Color3.fromRGB(100, 255, 150), 5)
+local RemoveToolsButton = createButton(RightCol, "RemoveToolsButton", "REMOVE TOOLS", Color3.fromRGB(255, 100, 100), 6)
+
+local AdonisMenuButton = createButton(RightCol, "AdonisMenuButton", "ADONIS COMMANDS", Color3.fromRGB(255, 200, 100), 7)
+local InfYieldButton = createButton(RightCol, "InfYieldButton", "INFINITE YIELD", Color3.fromRGB(255, 200, 100), 8)
+
+
+-- ==========================================
+-- 4. FENÊTRE ADONIS COMMANDS
+-- ==========================================
+AdonisFrame.Parent = ScreenGui
+AdonisFrame.BackgroundColor3 = Color3.fromRGB(80, 30, 110)
+AdonisFrame.BorderSizePixel = 0
+AdonisFrame.Position = UDim2.new(1, -720, 0, 40) -- Décalée encore plus à gauche pour pas gêner
+AdonisFrame.Size = UDim2.new(0, 220, 0, 350)
+AdonisFrame.Active = true
+AdonisFrame.Visible = false
+AdonisFrame.ClipsDescendants = true
+applyCorner(AdonisFrame)
+
+AdonisStroke.Parent = AdonisFrame
+AdonisStroke.Color = Color3.fromRGB(200, 150, 255)
+AdonisStroke.Thickness = 2
+AdonisStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+AdonisTitleBar.Parent = AdonisFrame
+AdonisTitleBar.BackgroundTransparency = 1
+AdonisTitleBar.Size = UDim2.new(1, 0, 0, 25)
+
+AdonisTitleText.Parent = AdonisTitleBar
+AdonisTitleText.BackgroundTransparency = 1
+AdonisTitleText.Size = UDim2.new(1, -30, 1, 0)
+AdonisTitleText.Position = UDim2.new(0, 10, 0, 0)
+AdonisTitleText.Font = Enum.Font.GothamBlack
+AdonisTitleText.Text = "Adonis Commands"
+AdonisTitleText.TextColor3 = Color3.fromRGB(200, 150, 255)
+AdonisTitleText.TextSize = 13
+AdonisTitleText.TextXAlignment = Enum.TextXAlignment.Left
+
+AdonisCloseBtn.Parent = AdonisTitleBar
+AdonisCloseBtn.BackgroundTransparency = 1
+AdonisCloseBtn.Size = UDim2.new(0, 25, 0, 25)
+AdonisCloseBtn.Position = UDim2.new(1, -25, 0, 0)
+AdonisCloseBtn.Font = Enum.Font.GothamBold
+AdonisCloseBtn.Text = "X"
+AdonisCloseBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+AdonisCloseBtn.TextSize = 16
+
+AdonisInput.Parent = AdonisFrame
+AdonisInput.Position = UDim2.new(0, 10, 0, 35)
+AdonisInput.Size = UDim2.new(1, -20, 0, 30)
+AdonisInput.BackgroundColor3 = Color3.fromRGB(50, 15, 75)
+AdonisInput.BorderSizePixel = 0
+AdonisInput.Font = Enum.Font.Gotham
+AdonisInput.PlaceholderText = "Ex: :fly me"
+AdonisInput.Text = ""
+AdonisInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+AdonisInput.TextSize = 14
+applyCorner(AdonisInput)
+
+AdonisExecBtn.Parent = AdonisFrame
+AdonisExecBtn.Position = UDim2.new(0, 10, 0, 70)
+AdonisExecBtn.Size = UDim2.new(1, -20, 0, 30)
+AdonisExecBtn.BackgroundColor3 = Color3.fromRGB(150, 50, 200)
+AdonisExecBtn.BorderSizePixel = 0
+AdonisExecBtn.Font = Enum.Font.GothamBold
+AdonisExecBtn.Text = "EXECUTE"
+AdonisExecBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+AdonisExecBtn.TextSize = 14
+applyCorner(AdonisExecBtn)
+
+AdonisScroll.Parent = AdonisFrame
+AdonisScroll.Position = UDim2.new(0, 10, 0, 110)
+AdonisScroll.Size = UDim2.new(1, -20, 1, -120)
+AdonisScroll.BackgroundTransparency = 1
+AdonisScroll.BorderSizePixel = 0
+AdonisScroll.ScrollBarThickness = 4
+AdonisScroll.ScrollBarImageColor3 = Color3.fromRGB(200, 150, 255)
+AdonisScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+
+AdonisListLayout.Parent = AdonisScroll
+AdonisListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+AdonisListLayout.Padding = UDim.new(0, 5)
+
+-- ==========================================
+-- 5. LOGIQUE ADONIS COMMANDS & INF YIELD
+-- ==========================================
+local adonisCommands = {
+    ":fly", ":unfly", ":god", ":ungod", ":ff", ":unff", 
+    ":heal", ":ws 100", ":jp 100", ":noclip", ":clip", 
+    ":kill", ":bring", ":to"
+}
+
+local function sendChatCommand(cmd)
+    local tcs = game:GetService("TextChatService")
+    if tcs.ChatVersion == Enum.ChatVersion.TextChatService then
+        if tcs.ChatInputBarConfiguration.TargetTextChannel then
+            tcs.ChatInputBarConfiguration.TargetTextChannel:SendAsync(cmd)
+        end
+    else
+        local rep = game:GetService("ReplicatedStorage")
+        if rep:FindFirstChild("DefaultChatSystemChatEvents") then
+            rep.DefaultChatSystemChatEvents.SayMessageRequest:FireServer(cmd, "All")
+        end
+    end
+end
+
+local function executeAdonisCmd(baseCmd)
+    local target = TargetInput.Text
+    if target == "" then target = "me" end
+    sendChatCommand(baseCmd .. " " .. target)
+end
+
+for i, cmd in ipairs(adonisCommands) do
+    local btn = createButton(AdonisScroll, "Cmd_"..cmd, cmd .. " [Target]", Color3.fromRGB(200, 200, 255), i)
+    btn.Size = UDim2.new(1, -10, 0, 30) 
+    btn.MouseButton1Click:Connect(function() executeAdonisCmd(cmd) end)
+end
+
+AdonisExecBtn.MouseButton1Click:Connect(function()
+    if AdonisInput.Text ~= "" then sendChatCommand(AdonisInput.Text) end
+end)
+
+AdonisMenuButton.MouseButton1Click:Connect(function()
+    AdonisFrame.Visible = not AdonisFrame.Visible
+end)
+
+AdonisCloseBtn.MouseButton1Click:Connect(function()
+    AdonisFrame.Visible = false
+end)
+
+local adonisDragging, adonisDragInput, adonisDragStart, adonisStartPos
+AdonisTitleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        adonisDragging = true; adonisDragStart = input.Position; adonisStartPos = AdonisFrame.Position
+        input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then adonisDragging = false end end)
+    end
+end)
+AdonisTitleBar.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then adonisDragInput = input end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if input == adonisDragInput and adonisDragging then
+        local delta = input.Position - adonisDragStart
+        AdonisFrame.Position = UDim2.new(adonisStartPos.X.Scale, adonisStartPos.X.Offset + delta.X, adonisStartPos.Y.Scale, adonisStartPos.Y.Offset + delta.Y)
+    end
+end)
+
+-- LOGIQUE INFINITE YIELD
+InfYieldButton.MouseButton1Click:Connect(function()
+    InfYieldButton.Text = "LOADING..."
+    InfYieldButton.TextColor3 = Color3.fromRGB(150, 255, 150)
+    
+    local success, err = pcall(function()
+        loadstring(game:HttpGet('https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source'))()
+    end)
+    
+    wait(1)
+    if success then
+        InfYieldButton.Text = "EXECUTED!"
+    else
+        InfYieldButton.Text = "ERROR"
+        InfYieldButton.TextColor3 = Color3.fromRGB(255, 100, 100)
+    end
+    
+    wait(2)
+    InfYieldButton.Text = "INFINITE YIELD"
+    InfYieldButton.TextColor3 = Color3.fromRGB(255, 200, 100)
+end)
+
+-- ==========================================
+-- 6. LOGIQUE DES MENUS (DEROULANT & DRAG)
+-- ==========================================
+EspButton.MouseButton1Click:Connect(function()
+    isEspExpanded = not isEspExpanded
+    local tw = TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+    if isEspExpanded then
+        EspButton.Text = "ESP ▲"
+        EspContainer.Visible = true
+        TweenService:Create(EspContainer, tw, {Size = UDim2.new(1, 0, 0, 124)}):Play()
+    else
+        EspButton.Text = "ESP ▼"
+        TweenService:Create(EspContainer, tw, {Size = UDim2.new(1, 0, 0, 0)}):Play()
+        delay(0.3, function() if not isEspExpanded then EspContainer.Visible = false end end)
+    end
+end)
+
+SkyButton.MouseButton1Click:Connect(function()
+    isSkyExpanded = not isSkyExpanded
+    local tw = TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+    if isSkyExpanded then
+        SkyButton.Text = "SKY ▲"
+        SkyContainer.Visible = true
+        TweenService:Create(SkyContainer, tw, {Size = UDim2.new(1, 0, 0, 210)}):Play()
+    else
+        SkyButton.Text = "SKY ▼"
+        TweenService:Create(SkyContainer, tw, {Size = UDim2.new(1, 0, 0, 0)}):Play()
+        delay(0.3, function() if not isSkyExpanded then SkyContainer.Visible = false end end)
+    end
+end)
+
+local dragging, dragInput, dragStart, startPos
+TitleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true; dragStart = input.Position; startPos = Frame.Position
+        input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
+    end
+end)
+TitleBar.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then dragInput = input end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - dragStart
+        Frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+MinimizeButton.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    local tw = TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+    if isMinimized then
+        MinimizeButton.Text = "+"
+        TweenService:Create(Frame, tw, {Size = UDim2.new(0, 460, 0, 25)}):Play()
+    else
+        MinimizeButton.Text = "-"
+        TweenService:Create(Frame, tw, {Size = UDim2.new(0, 460, 0, 450)}):Play()
+    end
+end)
+
+CloseButton.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
+
+-- ==========================================
+-- 7. LOGIQUE DES CHEATS (FONCTIONNALITÉS)
+-- ==========================================
+RunService.Stepped:Connect(function()
+    if godModeOn and player.Character and player.Character:FindFirstChild("Humanoid") then
+        player.Character.Humanoid.MaxHealth = math.huge
+        player.Character.Humanoid.Health = math.huge
+    end
+    
+    if noclipOn and player.Character then
+        for _, part in pairs(player.Character:GetDescendants()) do
+            if part:IsA("BasePart") and part.CanCollide then
+                part.CanCollide = false
+            end
+        end
+    end
+    
+    if speedHackOn and player.Character and player.Character:FindFirstChild("Humanoid") then
+        player.Character.Humanoid.WalkSpeed = 100
+    end
+end)
+
+UserInputService.JumpRequest:Connect(function()
+    if infJumpOn and player.Character and player.Character:FindFirstChild("Humanoid") then
+        player.Character.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+end)
+
+NoclipButton.MouseButton1Click:Connect(function()
+    noclipOn = not noclipOn; NoclipButton.Text = noclipOn and "NOCLIP: ON" or "NOCLIP: OFF"; NoclipButton.TextColor3 = noclipOn and Color3.fromRGB(150, 255, 150) or Color3.fromRGB(255, 150, 150)
+end)
+InfJumpButton.MouseButton1Click:Connect(function()
+    infJumpOn = not infJumpOn; InfJumpButton.Text = infJumpOn and "INF JUMP: ON" or "INF JUMP: OFF"; InfJumpButton.TextColor3 = infJumpOn and Color3.fromRGB(150, 255, 150) or Color3.fromRGB(255, 150, 150)
+end)
+SpeedHackButton.MouseButton1Click:Connect(function()
+    speedHackOn = not speedHackOn; SpeedHackButton.Text = speedHackOn and "SPEED HACK: ON" or "SPEED HACK: OFF"; SpeedHackButton.TextColor3 = speedHackOn and Color3.fromRGB(150, 255, 150) or Color3.fromRGB(255, 150, 150)
+    if not speedHackOn and player.Character and player.Character:FindFirstChild("Humanoid") then player.Character.Humanoid.WalkSpeed = 16 end
+end)
+GodModeButton.MouseButton1Click:Connect(function()
+    godModeOn = not godModeOn; GodModeButton.Text = godModeOn and "GOD MODE: ON" or "GOD MODE: OFF"; GodModeButton.TextColor3 = godModeOn and Color3.fromRGB(150, 255, 150) or Color3.fromRGB(255, 150, 150)
+    if not godModeOn and player.Character and player.Character:FindFirstChild("Humanoid") then player.Character.Humanoid.MaxHealth = 100; player.Character.Humanoid.Health = 100 end
+end)
+
+-- (Fly, Invi, ESP, Skybox, TP restent identiques)
+local skyPresets = { Galaxy = {Bk = "159454299", Dn = "159454296", Ft = "159454293", Lf = "159454286", Rt = "159454300", Up = "159454304"}, Sunset = {Bk = "600830446", Dn = "600831635", Ft = "600832720", Lf = "600833310", Rt = "600834356", Up = "600835284"}, Blood = {Bk = "406458020", Dn = "406458020", Ft = "406458020", Lf = "406458020", Rt = "406458020", Up = "406458020"}, Night = {Bk = "143773522", Dn = "143773826", Ft = "143773229", Lf = "143772846", Rt = "143773030", Up = "143773956"} }
+local function setSky(presetName)
+    if presetName == "Default" then if Lighting:FindFirstChild("Custom100viesSky") then Lighting.Custom100viesSky:Destroy() end; SkyButton.TextColor3 = Color3.fromRGB(200, 255, 255); return end
+    local preset = skyPresets[presetName]; local sky = Lighting:FindFirstChild("Custom100viesSky") or Instance.new("Sky"); sky.Name = "Custom100viesSky"; sky.Parent = Lighting
+    sky.SkyboxBk = "rbxassetid://" .. preset.Bk; sky.SkyboxDn = "rbxassetid://" .. preset.Dn; sky.SkyboxFt = "rbxassetid://" .. preset.Ft; sky.SkyboxLf = "rbxassetid://" .. preset.Lf; sky.SkyboxRt = "rbxassetid://" .. preset.Rt; sky.SkyboxUp = "rbxassetid://" .. preset.Up
+    SkyButton.TextColor3 = Color3.fromRGB(255, 255, 100)
+end
+BtnSkyDefault.MouseButton1Click:Connect(function() setSky("Default") end); BtnSkyGalaxy.MouseButton1Click:Connect(function() setSky("Galaxy") end); BtnSkySunset.MouseButton1Click:Connect(function() setSky("Sunset") end); BtnSkyNight.MouseButton1Click:Connect(function() setSky("Night") end); BtnSkyBlood.MouseButton1Click:Connect(function() setSky("Blood") end)
+
+local function updateESP()
+    for _, p in pairs(Players:GetPlayers()) do if p.Character then if p.Character:FindFirstChild("ESPPseudo") then p.Character.ESPPseudo:Destroy() end; if p.Character:FindFirstChild("ESPBox") then p.Character.ESPBox:Destroy() end end end
+    if espMode == "OFF" then EspButton.Text = isEspExpanded and "ESP ▲" or "ESP ▼"; EspButton.TextColor3 = Color3.fromRGB(255, 200, 255); return end
+    EspButton.Text = "ESP: ON"; EspButton.TextColor3 = Color3.fromRGB(150, 255, 150)
+    for _, p in pairs(Players:GetPlayers()) do
+        if p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+            if espMode == "PSEUDO" or espMode == "BOTH" then local bg = Instance.new("BillboardGui", p.Character); bg.Name = "ESPPseudo"; bg.AlwaysOnTop = true; bg.Size = UDim2.new(0, 100, 0, 40); bg.StudsOffset = Vector3.new(0, 3, 0); local txt = Instance.new("TextLabel", bg); txt.Size = UDim2.new(1, 0, 1, 0); txt.BackgroundTransparency = 1; txt.Text = p.Name; txt.TextColor3 = Color3.fromRGB(255, 50, 50); txt.TextStrokeTransparency = 0; txt.Font = Enum.Font.GothamBold; txt.TextSize = 14 end
+            if espMode == "BOX" or espMode == "BOTH" then local hl = Instance.new("Highlight", p.Character); hl.Name = "ESPBox"; hl.FillTransparency = 1; hl.OutlineColor = Color3.fromRGB(255, 50, 50); hl.OutlineTransparency = 0; hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop end
+        end
+    end
+end
+BtnEspPseudo.MouseButton1Click:Connect(function() espMode = (espMode == "PSEUDO") and "OFF" or "PSEUDO"; updateESP() end); BtnEspBox.MouseButton1Click:Connect(function() espMode = (espMode == "BOX") and "OFF" or "BOX"; updateESP() end); BtnEspBoth.MouseButton1Click:Connect(function() espMode = (espMode == "BOTH") and "OFF" or "BOTH"; updateESP() end)
+
+spawn(function()
+    while wait(2) do
+        if espMode ~= "OFF" then updateESP() end
+        if hitboxOn then for _, p in pairs(Players:GetPlayers()) do if p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then p.Character.HumanoidRootPart.Size = Vector3.new(10, 10, 10); p.Character.HumanoidRootPart.Transparency = 0.5; p.Character.HumanoidRootPart.CanCollide = true end end end
+    end
+end)
+
+HitboxButton.MouseButton1Click:Connect(function()
+    hitboxOn = not hitboxOn; HitboxButton.Text = hitboxOn and "HITBOX EXPAND: ON" or "HITBOX EXPAND: OFF"; HitboxButton.TextColor3 = hitboxOn and Color3.fromRGB(150, 255, 150) or Color3.fromRGB(255, 150, 150)
+    if not hitboxOn then for _, p in pairs(Players:GetPlayers()) do if p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then p.Character.HumanoidRootPart.Size = Vector3.new(2, 2, 1); p.Character.HumanoidRootPart.Transparency = 1 end end end
+end)
+
+local bodyVelocity, bodyGyro
+local function startFly()
+    local char = player.Character or player.CharacterAdded:Wait(); local rootPart = char:WaitForChild("HumanoidRootPart")
+    if rootPart:FindFirstChild("FlyBV") then rootPart.FlyBV:Destroy() end; if rootPart:FindFirstChild("FlyBG") then rootPart.FlyBG:Destroy() end
+    bodyVelocity = Instance.new("BodyVelocity", rootPart); bodyVelocity.Name = "FlyBV"; bodyVelocity.MaxForce = Vector3.new(9e9, 9e9, 9e9); bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+    bodyGyro = Instance.new("BodyGyro", rootPart); bodyGyro.Name = "FlyBG"; bodyGyro.MaxTorque = Vector3.new(9e9, 9e9, 9e9); bodyGyro.CFrame = rootPart.CFrame
+    spawn(function()
+        while flying and char and rootPart and char:FindFirstChild("Humanoid") and char.Humanoid.Health > 0 do
+            local cam = workspace.CurrentCamera; bodyGyro.CFrame = cam.CFrame; local dir = Vector3.new(0, 0, 0)
+            if UserInputService:IsKeyDown(Enum.KeyCode.W) then dir = dir + cam.CFrame.LookVector end; if UserInputService:IsKeyDown(Enum.KeyCode.S) then dir = dir - cam.CFrame.LookVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.D) then dir = dir + cam.CFrame.RightVector end; if UserInputService:IsKeyDown(Enum.KeyCode.A) then dir = dir - cam.CFrame.RightVector end
+            bodyVelocity.Velocity = dir * flySpeed; RunService.RenderStepped:Wait()
+        end
+        flying = false; FlyButton.Text = "FLY: OFF"; FlyButton.TextColor3 = Color3.fromRGB(255, 150, 150)
+    end)
+end
+local function stopFly() local c = player.Character; if c and c:FindFirstChild("HumanoidRootPart") then if c.HumanoidRootPart:FindFirstChild("FlyBV") then c.HumanoidRootPart.FlyBV:Destroy() end; if c.HumanoidRootPart:FindFirstChild("FlyBG") then c.HumanoidRootPart.FlyBG:Destroy() end end end
+
+FlyButton.MouseButton1Click:Connect(function() flying = not flying; if flying then FlyButton.Text = "FLY: ON"; FlyButton.TextColor3 = Color3.fromRGB(150, 255, 150); startFly() else FlyButton.Text = "FLY: OFF"; FlyButton.TextColor3 = Color3.fromRGB(255, 150, 150); stopFly() end end)
+SpeedInput.FocusLost:Connect(function() local ns = tonumber(SpeedInput.Text); if ns then flySpeed = ns else SpeedInput.Text = tostring(flySpeed) end end)
+
+InviButton.MouseButton1Click:Connect(function()
+    isInvisible = not isInvisible; InviButton.Text = isInvisible and "INVIS: ON" or "INVIS: OFF"; InviButton.TextColor3 = isInvisible and Color3.fromRGB(150, 255, 150) or Color3.fromRGB(255, 150, 150)
+    if player.Character then for _, part in pairs(player.Character:GetDescendants()) do if (part:IsA("BasePart") and part.Name ~= "HumanoidRootPart") or part:IsA("Decal") then part.Transparency = isInvisible and 1 or 0 end end end
+end)
+
+BtoolsButton.MouseButton1Click:Connect(function() local bp = player:FindFirstChild("Backpack"); if bp then Instance.new("HopperBin", bp).BinType = Enum.BinType.Hammer; Instance.new("HopperBin", bp).BinType = Enum.BinType.Grab; Instance.new("HopperBin", bp).BinType = Enum.BinType.Clone end; BtoolsButton.Text = "GIVEN!"; BtoolsButton.TextColor3 = Color3.fromRGB(150, 255, 150); wait(1); BtoolsButton.Text = "GET BTOOLS"; BtoolsButton.TextColor3 = Color3.fromRGB(150, 200, 255) end)
+RemoveToolsButton.MouseButton1Click:Connect(function() local bp = player:FindFirstChild("Backpack"); if bp then for _, v in pairs(bp:GetChildren()) do if v:IsA("Tool") or v:IsA("HopperBin") then v:Destroy() end end end; if player.Character then for _, v in pairs(player.Character:GetChildren()) do if v:IsA("Tool") or v:IsA("HopperBin") then v:Destroy() end end end; RemoveToolsButton.Text = "CLEARED!"; RemoveToolsButton.TextColor3 = Color3.fromRGB(150, 255, 150); wait(1); RemoveToolsButton.Text = "REMOVE TOOLS"; RemoveToolsButton.TextColor3 = Color3.fromRGB(255, 100, 100) end)
+GiveAllButton.MouseButton1Click:Connect(function() local bp = player:FindFirstChild("Backpack"); if bp then for _, loc in pairs({workspace, game:GetService("Lighting"), game:GetService("ReplicatedStorage")}) do for _, item in pairs(loc:GetDescendants()) do if item:IsA("Tool") or item:IsA("HopperBin") then pcall(function() local c = item:Clone(); if c then c.Parent = bp end end) end end end end; GiveAllButton.Text = "GIVEN ALL!"; GiveAllButton.TextColor3 = Color3.fromRGB(150, 255, 150); wait(1); GiveAllButton.Text = "GIVE ALL TOOLS"; GiveAllButton.TextColor3 = Color3.fromRGB(100, 255, 150) end)
+
+local function getPlayer(name) name = string.lower(name); for _, p in pairs(Players:GetPlayers()) do if string.lower(string.sub(p.Name, 1, #name)) == name or string.lower(string.sub(p.DisplayName, 1, #name)) == name then return p end end; return nil end
+TpToButton.MouseButton1Click:Connect(function() local tPlayer = getPlayer(TargetInput.Text); if tPlayer and tPlayer.Character and tPlayer.Character:FindFirstChild("HumanoidRootPart") and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then player.Character.HumanoidRootPart.CFrame = tPlayer.Character.HumanoidRootPart.CFrame; TargetInput.Text = tPlayer.Name else TargetInput.Text = "Introuvable!"; wait(1); TargetInput.Text = "" end end)
+TpAllButton.MouseButton1Click:Connect(function() if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then local myCF = player.Character.HumanoidRootPart.CFrame; for _, p in pairs(Players:GetPlayers()) do if p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then p.Character.HumanoidRootPart.CFrame = myCF end end end end)
+
+-- ==========================================
+-- 8. SÉQUENCE D'INTRODUCTION
+-- ==========================================
+spawn(function()
+    local fadeIn = TweenService:Create(IntroLabel, TweenInfo.new(1), {TextTransparency = 0, TextStrokeTransparency = 0.5})
+    fadeIn:Play(); fadeIn.Completed:Wait(); wait(1.5)
+    local fadeOut = TweenService:Create(IntroLabel, TweenInfo.new(1), {TextTransparency = 1, TextStrokeTransparency = 1})
+    fadeOut:Play(); fadeOut.Completed:Wait()
+    IntroLabel:Destroy()
+    Frame.Visible = true
+end)
